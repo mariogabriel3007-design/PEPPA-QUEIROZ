@@ -1,0 +1,45 @@
+{
+  "version": "1.0",
+  "goal": "Melhorar a mecânica de toque no celular para eliminar descompasso entre cliques/toques e posição real no jogo, revisando mapeamento de input (pointer/touch overlay), escala/câmera e sensibilidade para controles mais precisos e responsivos.",
+  "status": "completed",
+  "createdAt": "2025-01-21T15:30:00.000Z",
+  "tasks": [
+    {
+      "index": 0,
+      "name": "Corrigir mapeamento de coordenadas touch/pointer",
+      "description": "Implementar conversão precisa entre coordenadas de toque do dispositivo e coordenadas do canvas do jogo. Usar getBoundingClientRect() para offset correto, aplicar devicePixelRatio na conversão, e garantir que o ponto tocado corresponda exatamente à posição no jogo. Adicionar indicador visual de debug para validar precisão.",
+      "status": "completed",
+      "acceptanceCriteria": [
+        "Tocar em um elemento do jogo seleciona exatamente aquele elemento",
+        "Indicador visual de debug mostra ponto de toque alinhado com cursor/dedo",
+        "Precisão mantida em diferentes tamanhos de tela e orientações",
+        "Arrastar o dedo atualiza posição em tempo real sem lag perceptível"
+      ],
+      "codeHints": "const rect = canvas.getBoundingClientRect(); const scaleX = canvas.width / rect.width; const scaleY = canvas.height / rect.height; const gameX = (e.clientX - rect.left) * scaleX; const gameY = (e.clientY - rect.top) * scaleY; // Para touch: e.touches[0].clientX; // Usar pointer events para unificar: onPointerDown, onPointerMove, onPointerUp"
+    },
+    {
+      "index": 1,
+      "name": "Ajustar escala de câmera e zona de toque responsiva",
+      "description": "Revisar sistema de câmera/viewport para manter proporção correta entre mundo do jogo e tela. Implementar zonas de toque com área de tolerância (hit area maior que sprite visual) para facilitar interação em telas pequenas. Ajustar sensibilidade baseada no tamanho da tela.",
+      "status": "completed",
+      "acceptanceCriteria": [
+        "Elementos interativos têm zona de toque 20-40% maior que área visual",
+        "Câmera mantém proporção consistente em portrait e landscape",
+        "Objetos pequenos são facilmente selecionáveis com dedo em tela de celular"
+      ],
+      "codeHints": "const hitAreaPadding = Math.max(20, screenWidth * 0.05); const isHit = (touchX >= obj.x - hitAreaPadding && touchX <= obj.x + obj.width + hitAreaPadding); // Câmera: const cameraScale = Math.min(canvas.width / GAME_WIDTH, canvas.height / GAME_HEIGHT); ctx.scale(cameraScale, cameraScale); ctx.translate(-cameraX, -cameraY);"
+    },
+    {
+      "index": 2,
+      "name": "Revisar implementação mobile-first, restart e gerar assets",
+      "description": "Revisar código completo garantindo que controles touch são primários (não adaptação de mouse). Implementar feedback visual/háptico no toque, verificar fluxo de restart limpa event listeners, e solicitar ao usuário geração de assets de imagem para elementos do jogo.",
+      "status": "completed",
+      "acceptanceCriteria": [
+        "Toque produz feedback visual imediato (highlight, animação de press)",
+        "Reiniciar jogo não acumula event listeners duplicados",
+        "Controles funcionam identicamente em desktop (click) e mobile (touch)"
+      ],
+      "codeHints": "// Feedback visual: ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.arc(touchX, touchY, 30, 0, Math.PI*2); ctx.fill(); // Vibração: navigator.vibrate && navigator.vibrate(50); // Cleanup: useEffect(() => { canvas.addEventListener('pointerdown', handler); return () => canvas.removeEventListener('pointerdown', handler); }, []); // Prevenir scroll: { touchAction: 'none' }"
+    }
+  ]
+}
